@@ -1,0 +1,6 @@
+{
+  "name": "Ludo Classic",
+  "description": "Complete, polished classic Ludo board game for 2-4 players with smart AI, animated 3D dice, sound effects, and customizable rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

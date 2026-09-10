@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ludo Classic</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app-container">
+    <!-- Confetti Canvas for Victory Celebrations -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Navigation Header -->
+    <header id="game-header">
+      <div class="brand">
+        <div class="brand-icon">🎲</div>
+        <div class="brand-text">
+          <h1>LUDO</h1>
+          <span>CLASSIC</span>
+        </div>
+      </div>
+
+      <!-- Turn Banner in Header -->
+      <div id="turn-banner" class="turn-banner hidden">
+        <div class="turn-avatar" id="turn-avatar"></div>
+        <div class="turn-info">
+          <span class="turn-name" id="turn-player-name">Player</span>
+          <span class="turn-status" id="turn-status-text">Your Turn</span>
+        </div>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="header-actions">
+        <button id="btn-sound-toggle" class="icon-btn" title="Toggle Sound (Mute/Unmute)" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-pause-menu" class="icon-btn" title="Game Menu" aria-label="Game Menu">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN GAMEPLAY SCREEN -->
+    <main id="game-screen" class="screen active">
+      <div class="game-layout">
+        
+        <!-- Top Players Row (Green & Yellow) -->
+        <div class="players-row top-row">
+          <div id="player-card-green" class="player-card green-card" data-color="green">
+            <div class="card-header">
+              <span class="player-indicator"></span>
+              <span class="player-name">Green</span>
+              <span class="player-badge">Bot</span>
+            </div>
+            <div class="token-counters">
+              <span title="Tokens in base"><i class="icon">🏠</i> <b class="cnt-base">4</b></span>
+              <span title="Tokens on track"><i class="icon">🏃</i> <b class="cnt-track">0</b></span>
+              <span title="Tokens in home"><i class="icon">🏆</i> <b class="cnt-home">0</b></span>
+            </div>
+          </div>
+
+          <div id="player-card-yellow" class="player-card yellow-card" data-color="yellow">
+            <div class="card-header">
+              <span class="player-indicator"></span>
+              <span class="player-name">Yellow</span>
+              <span class="player-badge">Bot</span>
+            </div>
+            <div class="token-counters">
+              <span title="Tokens in base"><i class="icon">🏠</i> <b class="cnt-base">4</b></span>
+              <span title="Tokens on track"><i class="icon">🏃</i> <b class="cnt-track">0</b></span>
+              <span title="Tokens in home"><i class="icon">🏆</i> <b class="cnt-home">0</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Area: Board and Floating Dice Controls -->
+        <div class="board-wrapper">
+          <div id="ludo-board-container">
+            <!-- 15x15 SVG/DOM Board will be rendered here -->
+            <div id="ludo-board"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Players Row (Red & Blue) -->
+        <div class="players-row bottom-row">
+          <div id="player-card-red" class="player-card red-card" data-color="red">
+            <div class="card-header">
+              <span class="player-indicator"></span>
+              <span class="player-name">Red</span>
+              <span class="player-badge">You</span>
+            </div>
+            <div class="token-counters">
+              <span title="Tokens in base"><i class="icon">🏠</i> <b class="cnt-base">4</b></span>
+              <span title="Tokens on track"><i class="icon">🏃</i> <b class="cnt-track">0</b></span>
+              <span title="Tokens in home"><i class="icon">🏆</i> <b class="cnt-home">0</b></span>
+            </div>
+          </div>
+
+          <div id="player-card-blue" class="player-card blue-card" data-color="blue">
+            <div class="card-header">
+              <span class="player-indicator"></span>
+              <span class="player-name">Blue</span>
+              <span class="player-badge">Bot</span>
+            </div>
+            <div class="token-counters">
+              <span title="Tokens in base"><i class="icon">🏠</i> <b class="cnt-base">4</b></span>
+              <span title="Tokens on track"><i class="icon">🏃</i> <b class="cnt-track">0</b></span>
+              <span title="Tokens in home"><i class="icon">🏆</i> <b class="cnt-home">0</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action & Dice Control Dock -->
+        <div class="game-dock">
+          <!-- Live Event Feed -->
+          <div class="event-feed-container">
+            <div id="event-feed" class="event-feed">
+              <span class="feed-msg">Welcome to Ludo Classic! Roll a 6 to release a token.</span>
+            </div>
+          </div>
+
+          <!-- Dice Control Section -->
+          <div class="dice-section">
+            <div class="dice-container" id="dice-container" title="Click to Roll Dice">
+              <div class="dice-3d" id="dice-3d">
+                <div class="dice-face face-1">
+                  <span class="pip pip-center"></span>
+                </div>
+                <div class="dice-face face-2">
+                  <span class="pip pip-top-right"></span>
+                  <span class="pip pip-bottom-left"></span>
+                </div>
+                <div class="dice-face face-3">
+                  <span class="pip pip-top-right"></span>
+                  <span class="pip pip-center"></span>
+                  <span class="pip pip-bottom-left"></span>
+                </div>
+                <div class="dice-face face-4">
+                  <span class="pip pip-top-left"></span>
+                  <span class="pip pip-top-right"></span>
+                  <span class="pip pip-bottom-left"></span>
+                  <span class="pip pip-bottom-right"></span>
+                </div>
+                <div class="dice-face face-5">
+                  <span class="pip pip-top-left"></span>
+                  <span class="pip pip-top-right"></span>
+                  <span class="pip pip-center"></span>
+                  <span class="pip pip-bottom-left"></span>
+                  <span class="pip pip-bottom-right"></span>
+                </div>
+                <div class="dice-face face-6">
+                  <span class="pip pip-top-left"></span>
+                  <span class="pip pip-top-right"></span>
+                  <span class="pip pip-mid-left"></span>
+                  <span class="pip pip-mid-right"></span>
+                  <span class="pip pip-bottom-left"></span>
+                  <span class="pip pip-bottom-right"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dice-action-info">
+              <button id="btn-roll-dice" class="primary-btn pulse-glow">ROLL DICE</button>
+              <span id="dice-hint" class="dice-hint">Tap dice to roll</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- MAIN MENU MODAL -->
+    <div id="modal-main-menu" class="modal-overlay">
+      <div class="modal-card menu-card animate-pop">
+        <div class="menu-hero">
+          <div class="menu-badge">🎲 CASUAL BOARD GAME</div>
+          <h2>LUDO CLASSIC</h2>
+          <p>The timeless game of strategy, fun, and luck</p>
+        </div>
+
+        <div class="menu-options">
+          <button id="btn-menu-play" class="menu-btn primary-menu-btn">
+            <span class="btn-icon">▶</span>
+            <div class="btn-content">
+              <strong>Play Ludo</strong>
+              <small>Pass & Play or vs Smart AI</small>
+            </div>
+          </button>
+
+          <button id="btn-menu-rules" class="menu-btn">
+            <span class="btn-icon">📖</span>
+            <div class="btn-content">
+              <strong>How to Play</strong>
+              <small>Rules, safe spots & strategies</small>
+            </div>
+          </button>
+
+          <button id="btn-menu-settings" class="menu-btn">
+            <span class="btn-icon">⚙️</span>
+            <div class="btn-content">
+              <strong>Settings</strong>
+              <small>Audio, AI difficulty & rules</small>
+            </div>
+          </button>
+
+          <button id="btn-menu-about" class="menu-btn">
+            <span class="btn-icon">ℹ️</span>
+            <div class="btn-content">
+              <strong>About</strong>
+              <small>Game info & credits</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME SETUP / LOBBY MODAL -->
+    <div id="modal-setup" class="modal-overlay">
+      <div class="modal-card setup-card animate-pop">
+        <div class="modal-header">
+          <h3>Game Lobby & Setup</h3>
+          <button class="btn-close-modal" id="btn-close-setup">✕</button>
+        </div>
+
+        <div class="setup-content">
+          <!-- Player Count Picker -->
+          <div class="setup-group">
+            <label class="group-label">Number of Players</label>
+            <div class="segmented-picker" id="player-count-picker">
+              <button class="seg-btn" data-count="2">2 Players</button>
+              <button class="seg-btn" data-count="3">3 Players</button>
+              <button class="seg-btn active" data-count="4">4 Players</button>
+            </div>
+          </div>
+
+          <!-- Quick Game Mode presets -->
+          <div class="setup-group">
+            <label class="group-label">Quick Preset</label>
+            <div class="mode-chips">
+              <button class="chip-btn" id="preset-vs-ai">1 Player vs 3 AI</button>
+              <button class="chip-btn" id="preset-2p-local">2 Humans Local</button>
+              <button class="chip-btn" id="preset-all-human">All Humans</button>
+              <button class="chip-btn" id="preset-ai-ai">AI vs AI (Spectate)</button>
+            </div>
+          </div>
+
+          <!-- Players configuration list -->
+          <div class="setup-group">
+            <label class="group-label">Configure Players</label>
+            <div id="player-setup-list" class="player-setup-list">
+              <!-- Rendered dynamically for red, green, yellow, blue -->
+            </div>
+          </div>
+
+          <!-- AI Difficulty Selector -->
+          <div class="setup-group">
+            <label class="group-label">AI Difficulty Level</label>
+            <div class="segmented-picker" id="difficulty-picker">
+              <button class="seg-btn" data-diff="easy">Easy</button>
+              <button class="seg-btn active" data-diff="medium">Medium</button>
+              <button class="seg-btn" data-diff="hard">Hard (Strategic)</button>
+            </div>
+          </div>
+
+          <div class="setup-footer">
+            <button id="btn-start-game" class="primary-btn full-btn">START GAME</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE & IN-GAME MENU MODAL -->
+    <div id="modal-pause" class="modal-overlay">
+      <div class="modal-card pause-card animate-pop">
+        <div class="modal-header">
+          <h3>Game Paused</h3>
+          <button class="btn-close-modal" id="btn-resume-game-x">✕</button>
+        </div>
+        <div class="pause-menu-actions">
+          <button id="btn-resume-game" class="primary-btn full-btn">▶ Resume Game</button>
+          <button id="btn-restart-confirm" class="secondary-btn full-btn">🔄 Restart Game</button>
+          <button id="btn-open-settings" class="secondary-btn full-btn">⚙️ Settings</button>
+          <button id="btn-quit-to-menu" class="secondary-btn full-btn text-danger">🏠 Quit to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="modal-settings" class="modal-overlay">
+      <div class="modal-card settings-card animate-pop">
+        <div class="modal-header">
+          <h3>Game Settings</h3>
+          <button class="btn-close-modal" id="btn-close-settings">✕</button>
+        </div>
+        <div class="settings-content">
+          <div class="setting-item">
+            <div class="setting-label">
+              <strong>Sound Effects</strong>
+              <small>Dice rolls, pawn steps, captures & chimes</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-sfx" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-label">
+              <strong>Background Melody</strong>
+              <small>Calm synth arpeggios during play</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-music" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-label">
+              <strong>Smooth Animations</strong>
+              <small>Step-by-step token hops and 3D dice rolls</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-anim" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-label">
+              <strong>Three-Sixes Penalty Rule</strong>
+              <small>Rolling three consecutive 6s forfeits the turn</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-three-sixes" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-label">
+              <strong>Capture Grants Bonus Turn</strong>
+              <small>Rolling again when capturing an opponent's token</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-capture-bonus" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-label">
+              <strong>Home Finish Grants Bonus Turn</strong>
+              <small>Roll again when getting a token safely into home</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-home-bonus" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button id="btn-save-settings" class="primary-btn full-btn">Save Preferences</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY RULES MODAL -->
+    <div id="modal-rules" class="modal-overlay">
+      <div class="modal-card rules-card animate-pop">
+        <div class="modal-header">
+          <h3>How to Play Ludo</h3>
+          <button class="btn-close-modal" id="btn-close-rules">✕</button>
+        </div>
+        <div class="rules-content">
+          <div class="rule-block">
+            <div class="rule-icon">🏁</div>
+            <div class="rule-body">
+              <h4>Objective</h4>
+              <p>Move all 4 of your colored tokens out of your base, around the global track, up your colored home column, and into the center home triangle. The first player to bring all 4 tokens home wins!</p>
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <div class="rule-icon">🎲</div>
+            <div class="rule-body">
+              <h4>Rolling a 6</h4>
+              <p>To release a token from your base onto your starting square, you must roll a <strong>6</strong>. Rolling a 6 also grants you an extra bonus roll!</p>
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <div class="rule-icon">⚔️</div>
+            <div class="rule-body">
+              <h4>Capturing Opponents</h4>
+              <p>If your token lands on an opponent's token on any regular square, the opponent's token is captured and sent all the way back to their base! Capturing an opponent grants an extra bonus turn.</p>
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <div class="rule-icon">⭐</div>
+            <div class="rule-body">
+              <h4>Safe Squares</h4>
+              <p>Squares marked with a <strong>star (⭐)</strong> and colored player starting squares are safe! Tokens on safe squares cannot be captured, and multiple tokens can share the square safely.</p>
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <div class="rule-icon">🎯</div>
+            <div class="rule-body">
+              <h4>Exact Roll for Home</h4>
+              <p>Tokens enter their matching colored home path leading straight to the center. You must roll the <strong>exact number</strong> required to land in the center finish.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT MODAL -->
+    <div id="modal-about" class="modal-overlay">
+      <div class="modal-card about-card animate-pop">
+        <div class="modal-header">
+          <h3>About Ludo Classic</h3>
+          <button class="btn-close-modal" id="btn-close-about">✕</button>
+        </div>
+        <div class="about-content">
+          <div class="about-icon">🎲</div>
+          <h4>Ludo Classic Edition</h4>
+          <p class="version">Version 1.0.0 • Pure Web & Mobile</p>
+          <p class="about-desc">
+            A complete, responsive implementation of the traditional Indian game <em>Pachisi</em>, universally known as Ludo. Built with clean HTML5, CSS3, and modern JavaScript with smart AI opponents, procedural Web Audio effects, and local state persistence.
+          </p>
+          <div class="about-specs">
+            <span>✨ 2–4 Players</span>
+            <span>🤖 3 AI Difficulties</span>
+            <span>💾 Auto-Save</span>
+            <span>📱 Fully Responsive</span>
+          </div>
+          <button id="btn-about-close" class="primary-btn full-btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESUME SAVED GAME PROMPT MODAL -->
+    <div id="modal-resume" class="modal-overlay">
+      <div class="modal-card resume-card animate-pop">
+        <div class="resume-icon">💾</div>
+        <h3>Saved Game Found</h3>
+        <p id="resume-info-text">A previously saved game was found in progress. Would you like to continue where you left off?</p>
+        <div class="resume-actions">
+          <button id="btn-confirm-resume" class="primary-btn full-btn">Resume Game</button>
+          <button id="btn-reject-resume" class="secondary-btn full-btn">Start New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIRM RESTART MODAL -->
+    <div id="modal-confirm-restart" class="modal-overlay">
+      <div class="modal-card confirm-card animate-pop">
+        <div class="confirm-icon">⚠️</div>
+        <h3>Restart Game?</h3>
+        <p>Are you sure you want to restart? Your current progress in this match will be lost.</p>
+        <div class="confirm-actions">
+          <button id="btn-confirm-restart-yes" class="primary-btn full-btn text-danger">Yes, Restart</button>
+          <button id="btn-confirm-restart-no" class="secondary-btn full-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY / GAME OVER MODAL -->
+    <div id="modal-victory" class="modal-overlay">
+      <div class="modal-card victory-card animate-pop">
+        <div class="trophy-wrap">
+          <div class="trophy-glow"></div>
+          <span class="trophy-emoji">🏆</span>
+        </div>
+        <div class="victory-header">
+          <span class="winner-subtitle">VICTORY CELEBRATION</span>
+          <h2 id="winner-name-text">Player 1 Wins!</h2>
+          <p id="winner-congrats">All 4 tokens successfully entered the home triangle!</p>
+        </div>
+
+        <div class="victory-stats" id="victory-stats">
+          <!-- Dynamically filled stats -->
+        </div>
+
+        <div class="victory-actions">
+          <button id="btn-victory-again" class="primary-btn full-btn pulse-glow">Play Again</button>
+          <button id="btn-victory-menu" class="secondary-btn full-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
